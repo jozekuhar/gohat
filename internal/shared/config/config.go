@@ -15,7 +15,6 @@ type Config struct {
 	DatabaseURL        string
 	GoogleClientID     string
 	GoogleClientSecret string
-	GoogleRedirectURL  string
 }
 
 func LoadConfig() (*Config, error) {
@@ -47,10 +46,6 @@ func LoadConfig() (*Config, error) {
 	}
 
 	if cfg.GoogleClientSecret, err = loadStringEnv("GOOGLE_CLIENT_SECRET"); err != nil {
-		return nil, err
-	}
-
-	if cfg.GoogleRedirectURL, err = loadStringEnv("GOOGLE_REDIRECT_URL"); err != nil {
 		return nil, err
 	}
 

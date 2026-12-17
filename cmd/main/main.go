@@ -5,16 +5,18 @@ import (
 	"log"
 	"net/http"
 
-	"gohat/internal/handler"
-	"gohat/internal/middleware"
-	"gohat/internal/provider/postgres"
-	"gohat/internal/repository"
-	"gohat/internal/service"
+	authdomain "gohat/internal/domain/auth"
+	"gohat/internal/provider/db"
 	"gohat/internal/shared/clock"
 	"gohat/internal/shared/config"
 	"gohat/internal/shared/logger"
 	"gohat/internal/shared/routes"
-	"gohat/internal/view"
+	authweb "gohat/internal/web/handler/auth"
+	exampleweb "gohat/internal/web/handler/example"
+	fallbackweb "gohat/internal/web/handler/fallback"
+	staticweb "gohat/internal/web/handler/static"
+	authmdw "gohat/internal/web/middleware/auth"
+	"gohat/internal/web/view"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -27,11 +29,11 @@ func main() {
 		log.Panicf("loading config: %s", err)
 	}
 
-	logger := logger.Init(cfg.Debug)
+	logger := logger.New(cfg.Debug)
 
 	systemClock := clock.NewSystemClock()
 
-	pool, err := postgres.LoadPool(ctx, cfg.DatabaseURL)
+	pool, err := db.LoadPool(ctx, cfg.DatabaseURL)
 	if err != nil {
 		log.Panicf("loading postgres: %s", err)
 	}
@@ -41,25 +43,20 @@ func main() {
 		log.Panicf("loading manifest: %s", err)
 	}
 
-	err = routes.Load(cfg.GoogleRedirectURL)
-	if err != nil {
-		log.Panicf("loading routes: %s", err)
-	}
-
 	r := chi.NewRouter()
 
-	userRepo := repository.NewUser(pool)
-	authRepo := repository.NewAuth(pool)
+	baseRepo := db.NewBaseRepository(pool)
 
-	userSrv := service.NewUser(userRepo)
-	authSrv := service.NewAuth(cfg, authRepo, userSrv)
+	authRepo := authdomain.NewRepository(baseRepo)
 
-	staticHdl := handler.NewStatic()
-	fallbackHdl := handler.NewFallback()
-	authHdl := handler.NewAuth(cfg, logger, authSrv)
-	exampleHdl := handler.NewExample(logger, systemClock)
+	authSrv := authdomain.NewService(authRepo, cfg)
 
-	authMdw := middleware.NewAuth(logger, authSrv)
+	staticHdl := staticweb.NewHandler()
+	fallbackHdl := fallbackweb.NewHandler()
+	exampleHdl := exampleweb.NewHandler(logger, systemClock)
+	authHdl := authweb.NewHandler(authSrv, cfg, logger)
+
+	authMdw := authmdw.NewMiddleware(authSrv, logger)
 
 	r.Group(func(r chi.Router) {
 		r.Get(routes.Static, staticHdl.GetStatic)

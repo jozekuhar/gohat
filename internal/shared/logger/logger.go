@@ -8,7 +8,7 @@ import (
 	"gopkg.in/natefinch/lumberjack.v2"
 )
 
-func Init(debug bool) *slog.Logger {
+func New(debug bool) *slog.Logger {
 	fileWriter := &lumberjack.Logger{
 		Filename:   "./log/app.log",
 		MaxSize:    500,
@@ -30,12 +30,7 @@ func Init(debug bool) *slog.Logger {
 		handlerOpts.Level = slog.LevelDebug
 	}
 
-	logger := slog.New(slog.NewTextHandler(
-		io.MultiWriter(writers...),
-		&slog.HandlerOptions{
-			Level: slog.LevelDebug,
-		},
-	))
+	logger := slog.New(slog.NewTextHandler(io.MultiWriter(writers...), handlerOpts))
 
 	return logger
 }

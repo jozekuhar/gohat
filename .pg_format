@@ -1,0 +1,30 @@
+# Zamik s presledki (običajno 2 ali 4)
+spaces=2
+
+# Ohrani prazne vrstice (bistveno za ločevanje poizvedb in goose anotacij)
+keep-newline=1
+
+# Prepreči presledek med imenom funkcije in oklepajem (reši težavo z sqlc.embed)
+no-space-function=1
+
+# Zaščita sqlc makrojev (sqlc.embed, sqlc.arg itd.) pred spreminjanjem
+placeholder=sqlc\.[a-zA-Z0-9_]+\([^)]*\)
+
+# Velikost SQL ključnih besed (0: nespremenjeno, 1: male, 2: VELIKE)
+keyword-case=2
+
+# Velikost podatkovnih tipov (INT, VARCHAR, TIMESTAMP...) (0: nespremenjeno, 1: male, 2: VELIKE)
+type-case=2
+
+# Velikost vgrajenih funkcij (COUNT, NOW, LOWER...) (0: nespremenjeno, 1: male, 2: VELIKE)
+function-case=2
+
+# Položaj vejice: 'end' (na koncu) ali 'start' (vodilna vejica na začetku vrstice)
+comma=end
+
+# Po koliko stolpcih/tabelah v SELECT in FROM prelomi v novo vrstico (privzeto 1)
+# wrap-after=3
+
+# Maksimalna širina vrstice v znakih pred prelomom
+# wrap-limit=100
+

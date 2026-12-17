@@ -1,10 +1,9 @@
-ENV=""
+DEBUG="false"
 
-PORT=""
-HOST=""
+PORT=":8000"
+HOST="localhost"
 
-DATABASE_URL=""
+DATABASE_URL="postgres://admin:admin@localhost:5432/gohat?timezone=UTC"
 
 GOOGLE_CLIENT_ID=""
 GOOGLE_CLIENT_SECRET=""
-GOOGLE_REDIRECT_URL = ""
